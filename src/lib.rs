@@ -13,15 +13,18 @@ impl ThreadPool{
     ///
     /// The size is the number of threads in the pool.
     ///
-    /// # Panics
-    ///
     /// The `build` function return Err if the size is zero.
+    ///
+    /// The `execute` function send the job it wants to execute through the sender.
     pub fn build(size: usize) -> Result<ThreadPool, PoolCreationError> {
         if size == 0{
             return Err(PoolCreationError::ZeroSize);
         }
 
         let (sender, receiver) = mpsc::channel();
+
+        // Arc allows multiple Worker instances to share a receiver
+        // Mutex ensures that only one  gets a job from the receiver at a time.
         let receiver = Arc::new(Mutex::new(receiver));
 
         let mut workers = Vec::with_capacity(size);
