@@ -5,7 +5,7 @@ use std::{
 
 pub struct ThreadPool{
     workers: Vec<Worker>, // vector to hold worker threads
-    sender: mpsc::Sender<Job>, // 
+    sender: Option<mpsc::Sender<Job>>, 
 }
 
 impl ThreadPool{
@@ -34,7 +34,7 @@ impl ThreadPool{
             workers.push(Worker::new(id, Arc::clone(&receiver)));
         }
 
-        Ok(ThreadPool { workers, sender })
+        Ok(ThreadPool { workers, sender: Some(sender) })
     }
 
     pub fn execute<F>(&self, f: F)
@@ -42,7 +42,8 @@ impl ThreadPool{
         F: FnOnce() + Send + 'static,
     {
         let job = Box::new(f);
-        self.sender.send(job).unwrap();
+        // send the job to the worker threads through the channel
+        self.sender.as_ref().unwrap().send(job).unwrap();
     }
 }
 
@@ -64,9 +65,19 @@ impl Worker {
         // and running the job when it gets one
         let thread = thread::spawn(move || {
             loop {
-                let job = receiver.lock().unwrap().recv().unwrap();
-                println!("Worker {id} got a job; executing.");
-                job();
+                let message = receiver.lock().unwrap().recv();
+
+                match message {
+                    Ok(job) => {
+                        println!("Worker {id} got a job; executing.");
+
+                        job();
+                    }
+                    Err(_) => {
+                        println!("Worker {id} disconnected; shutting down.");
+                        break;
+                    }
+                }
             }
         });
 
@@ -79,6 +90,8 @@ impl Worker {
 
 impl Drop for ThreadPool{
     fn drop(&mut self){
+        drop(self.sender.take());
+
         // iteration elements for droping
         for worker in self.workers.drain(..) {
             println!("Shutting down worker {}", worker.id);
