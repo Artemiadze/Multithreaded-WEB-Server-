@@ -77,3 +77,13 @@ impl Worker {
     }
 }
 
+impl Drop for ThreadPool{
+    fn drop(&mut self){
+        // iteration elements for droping
+        for worker in self.workers.drain(..) {
+            println!("Shutting down worker {}", worker.id);
+
+            worker.thread.join().unwrap();
+        }
+    }
+}
