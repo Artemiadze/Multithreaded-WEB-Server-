@@ -9,7 +9,7 @@
 
 ```bash
 git clone https://github.com/Artemiadze/Multithreaded-WEB-Server-
-cd folder_name
+cd Multithreaded-WEB-Server-
 ```
 
 ---
