@@ -1,7 +1,21 @@
-# Web server on Rust
+# 🦀 Web server on Rust
 
-## How to start work
-1. Start it:
+> A simple multithreaded web server written on Rust.
+> Web server print in browser “hello” then status 200 OK, or "Not Found" during some wrong
+> It's not be the best way to build a web server with Rust.
+> My intention in this project is to help me learn, not to take the easy route.
+
+## 📦 Installation
+
+```bash
+git clone https://github.com/Artemiadze/Multithreaded-WEB-Server-
+cd folder_name
+```
+
+---
+
+## 💻 Usage
+1. Run it:
 
 ```bash
 cargo run
@@ -14,3 +28,12 @@ cargo run
 ```
 
 3. Enjoy it!
+
+---
+
+## 🛠 Requirements
+
+* Rust 1.70+
+* Cargo (comes with Rust)
+
+---
